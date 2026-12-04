@@ -2,6 +2,9 @@
 # eftersom api/ beror på workspace-paketet shared/ och lockfilen ligger i roten.
 FROM node:22-alpine
 
+# Update Alpine packages to fix Trivy vulnerabilities
+RUN apk update && apk upgrade --no-cache
+
 WORKDIR /app
 
 # Först bara paketfilerna. Det här lagret ändras sällan, så npm ci cachas mellan byggen
