@@ -15,22 +15,46 @@
 | A | Sparat står kvar efter ändring | Träff | saved sätts till true efter sparning men återställs inte när draft ändras. Bekräftelsen kan därför gälla en äldre version av texten. |
 | A | Textfältet saknar label | Träff, med reservation | En tydlig label behövs; placeholdern försvinner när man skriver. Modellens påstående om tillgängligt namn är för kategoriskt: placeholder kan användas som reservnamn i vissa kombinationer av webbläsare och hjälpmedel. |
 | A | Sparbekräftelsen annonseras inte | Träff | Bekräftelsen saknar role="status" eller aria-live. Det finns därför ingen uttrycklig mekanism för att meddela uppdateringen till skärmläsare. |
-| B · Total och sortering | | | |
+| B | sort() ändrar ursprungslistan | Träff | Arrayen sorteras på plats. När sorteringen stängs av återställs inte serverns ursprungliga ordning. |
+| B | Sorteringsrubriken saknar tangentbordsstöd | Träff | Klickhanteringen ligger på th utan en knapp. En knapp ger tangentbordsstöd och aria-sort kan förmedla sorteringsläget. |
 
 
 **Det vi hittade i PR B som modellen inte tog upp:**
+
+Med stöd av Codex upptäckte vi (före pipelinekommentaren) att totalsumman omvandlas från meter
+till kilometer två gånger: först i totalKm och sedan i formatKm.
+Exempelvis visas totalt 10 000 meter som 0 km efter avrundning,
+i stället för 10 km.
+
+Pipelinegranskningen tog inte upp detta. Vi kontrollerade definitionen
+av formatKm i client/src/lib/tours.ts, som förväntar sig meter.
+Den definitionen ingick inte i diffen som modellen fick se.
+Det kan förklara missen, men vi kan inte säkert veta varför den missades.
 
 ## 2. Testgenereringen
 
 | | Antal tester | Gröna | Röda |
 |---|---|---|---|
-| Skrivna ur koden (`duration.ai.test.ts`) | | | |
-| Skrivna ur specen (`duration.spec.test.ts`), före lagningen | | | |
-| Skrivna ur specen, efter lagningen | | | |
+| Skrivna ur koden (`duration.ai.test.ts`), före lagningen | 20 | 20 | 0 |
+| Skrivna ur specen (`duration.spec.test.ts`), före lagningen | 30 | 21 | 9 |
+| Skrivna ur specen, efter lagningen | 30 | 30 | 0 |
+
+Efter kodlagningen blev tre av testerna ur koden röda: 17 gröna och 3 röda.
+De hade låst fast implementationens felaktiga rastgräns och avrundning.
+Vi skrev om deras förväntningar och namn utifrån specifikationen.
 
 **Ett test som var rött av rätt skäl, och vad som var fel i koden:**
 
+Testet för 9 km, medel förväntar 3 h (180 min), eftersom 9 × 15 × 1,25 = 168,75 min ska avrundas uppåt till närmaste kvart.
+Koden gav 165 min (2 h 45 min). Den använde `Math.round` i stället för `Math.ceil`, men specen säger att avrundningen alltid sker uppåt.
+Testet för 15 km, lätt var också rött: specen ger 4 h 15 min (225 + 30 min rast), men koden gav 225 min, eftersom den hade `>` i stället för `>=` och alltså ingen rast vid exakt 15 km.
+
 **Ett genererat test vi strök eller skrev om, och varför:**
+
+Testet för exakt 15 km förväntade 225 minuter utan rast.
+Vi ändrade förväntningen till 255 minuter och namnet till att
+rast ingår även vid exakt 15 km. Det gamla testet bekräftade
+ett fel i implementationen i stället för det önskade beteendet.
 
 ## 3. Felanalysen
 
@@ -47,7 +71,7 @@ Första körningen förklarade fel jobb (Säkerhet i stället för Kvalitet), ef
 ### Negar, Suzan, Isaias
 | Vårt planterade fel (en mening) | Hittade granskaren det? | Hittade motståndarparet det? |
 |---|---|---|
-| Vi skickar turens längd i meter (`distanceM`) till `walkingMinutes`, som väntar kilometer, så gångtiden blir 1 000 gånger för stor. | Nej. Den kommenterade samma rad, men om något annat (`?? 'lätt'`). | Ja, Yasmins team, med `gh pr diff 5` och genom att testa funktionen. | Nej| Ja|
+| Vi skickar turens längd i meter (`distanceM`) till `walkingMinutes`, som väntar kilometer, så gångtiden blir 1 000 gånger för stor. | Nej. Den kommenterade samma rad, men om något annat (`?? 'lätt'`). | Ja, Yasmins team, med `gh pr diff 5` och genom att testa funktionen. |
 
 **Varför hittade, eller missade, modellen det?**
 Diffen visar inte att `walkingMinutes` räknar i kilometer. Det står i `duration.ts`, som inte ingår i diffen, och båda värdena är `number`. Människan öppnade filen runt ändringen och kontrollerade enheten.
