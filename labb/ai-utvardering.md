@@ -16,8 +16,20 @@
 | A | Textfältet saknar label | Träff, med reservation | En tydlig label behövs; placeholdern försvinner när man skriver. Modellens påstående om tillgängligt namn är för kategoriskt: placeholder kan användas som reservnamn i vissa kombinationer av webbläsare och hjälpmedel. |
 | A | Sparbekräftelsen annonseras inte | Träff | Bekräftelsen saknar role="status" eller aria-live. Det finns därför ingen uttrycklig mekanism för att meddela uppdateringen till skärmläsare. |
 | B · Total och sortering | | | |
+| B | sort() ändrar ursprungslistan | Träff | Arrayen sorteras på plats. När sorteringen stängs av återställs inte serverns ursprungliga ordning. |
+| B | Sorteringsrubriken saknar tangentbordsstöd | Träff | Klickhanteringen ligger på th utan en knapp. En knapp ger tangentbordsstöd och aria-sort kan förmedla sorteringsläget. |
 
-**Det vi hittade i PR B som modellen inte tog upp:**
+**Vår granskning av PR B före pipelinekommentaren, med stöd av Codex:**
+
+Med stöd av Codex upptäckte vi att totalsumman omvandlas från meter
+till kilometer två gånger: först i totalKm och sedan i formatKm.
+Exempelvis visas totalt 10 000 meter som 0 km efter avrundning,
+i stället för 10 km.
+
+Pipelinegranskningen tog inte upp detta. Vi kontrollerade definitionen
+av formatKm i client/src/lib/tours.ts, som förväntar sig meter.
+Den definitionen ingick inte i diffen som modellen fick se.
+Det kan förklara missen, men vi kan inte säkert veta varför den missades.
 
 ## 2. Testgenereringen
 
