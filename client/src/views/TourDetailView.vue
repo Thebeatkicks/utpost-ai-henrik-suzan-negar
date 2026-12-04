@@ -69,7 +69,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('sv-SE')
     <h2>Mätpunkter</h2>
     <ol class="logs">
       <li v-for="log in tour.logs" :key="log.id">
-        {{ time(log.recorded_at) }} · {{ log.elevation_m ?? '–' }} m ·
+        {{ time(log.recorded_at) }} · {{ log.elevation_m || '–' }} m ·
         {{ log.heart_rate ?? '–' }} slag/min
       </li>
     </ol>
