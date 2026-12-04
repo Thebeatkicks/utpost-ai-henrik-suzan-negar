@@ -8,7 +8,13 @@
 
 | PR | Punkt ur kommentaren (kort) | Träff / miss / oavgjord | Varför |
 |---|---|---|---|
-| A · Redigera anteckningar | | | |
+| A | Ägarkontroll saknas | Träff | requireUser kräver inloggning, men UPDATE-frågan kontrollerar bara turens id. Den kontrollerar inte att turen tillhör användaren. |
+| A | Användartext renderas med v-html | Träff | Anteckningarna renderas som HTML utan synlig sanering. Det skapar risk för lagrad XSS. Textinterpolation och CSS för radbrytningar undviker att anteckningar tolkas som HTML. |
+| A | Validering av notes saknas | Träff, med reservation | Den nya routen saknar kontroll av typ och längd. Befintligt schema tillåter dock null och har maxlängden 2000 tecken. Modellens antydan att null alltid är fel stämmer därför inte med befintliga regler. |
+| A | Fel kan visas som lyckad sparning | Träff | put kontrollerar inte res.ok. Ett JSON-felsvar kan därför behandlas som ett lyckat svar och saveNotes visar ändå Sparat. Fel från nätverket fångas inte heller där. |
+| A | Sparat står kvar efter ändring | Träff | saved sätts till true efter sparning men återställs inte när draft ändras. Bekräftelsen kan därför gälla en äldre version av texten. |
+| A | Textfältet saknar label | Träff, med reservation | En tydlig label behövs; placeholdern försvinner när man skriver. Modellens påstående om tillgängligt namn är för kategoriskt: placeholder kan användas som reservnamn i vissa kombinationer av webbläsare och hjälpmedel. |
+| A | Sparbekräftelsen annonseras inte | Träff | Bekräftelsen saknar role="status" eller aria-live. Det finns därför ingen uttrycklig mekanism för att meddela uppdateringen till skärmläsare. |
 | B · Total och sortering | | | |
 
 **Det vi hittade i PR B som modellen inte tog upp:**
