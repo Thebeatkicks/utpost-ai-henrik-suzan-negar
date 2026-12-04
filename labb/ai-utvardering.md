@@ -38,6 +38,7 @@
 
 | Vårt planterade fel (en mening) | Hittade granskaren det? | Hittade motståndarparet det? |
 |---|---|---|
-| | | |
+| Låta höjden 0 meter visas som saknad| Ja| Ja|
 
 **Varför hittade, eller missade, modellen det?**
+Modellen hittade felet. Hela felet syntes i diffen: ?? byttes till ||, och det är en känd fallgrop i JavaScript att || behandlar 0 som falskt. Raden under, som inte ändrades, använde fortfarande ?? för heart_rate, så det fanns något att jämföra med. Granskarens instruktion ber dessutom uttryckligen modellen att leta efter buggar kring null och undefined. Modellen behövde därför inte se någon annan fil för att förstå felet.
