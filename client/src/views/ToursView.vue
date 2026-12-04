@@ -2,6 +2,7 @@
 import { useQuery } from '@urql/vue'
 import { graphql } from '../gql'
 import { formatKm } from '../lib/tours'
+import { formatDuration, walkingMinutes } from '../lib/duration'
 
 // Turlistan via GraphQL (M5). Via REST hämtade /api/tours ~290 kB med alla mätpunkter för
 // en tabell med fem kolumner; nu ber frågan om det tabellen visar. `user` och `guide` är
@@ -18,6 +19,7 @@ const ToursDocument = graphql(/* GraphQL */ `
       }
       guide {
         title
+        difficulty
       }
       photos {
         id
@@ -41,6 +43,7 @@ const { data, fetching, error } = useQuery({ query: ToursDocument })
           <th>Av</th>
           <th>Guide</th>
           <th>Längd</th>
+          <th>Gångtid</th>
           <th>Bilder</th>
         </tr>
       </thead>
@@ -52,6 +55,7 @@ const { data, fetching, error } = useQuery({ query: ToursDocument })
           <td>{{ t.user.displayName }}</td>
           <td>{{ t.guide ? t.guide.title : '-' }}</td>
           <td>{{ formatKm(t.distanceM) }}</td>
+          <td>{{ formatDuration(walkingMinutes(t.distanceM, t.guide?.difficulty ?? 'lätt')) }}</td>
           <td>{{ t.photos.length }}</td>
         </tr>
       </tbody>
