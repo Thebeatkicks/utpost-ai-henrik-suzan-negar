@@ -9,8 +9,8 @@ const BREAK_MINUTES = 30
 export const walkingMinutes = (lengthKm: number, difficulty: string): number => {
   const factor = FACTOR[difficulty] ?? 1
   let minutes = lengthKm * MINUTES_PER_KM * factor
-  if (lengthKm > LONG_TOUR_KM) minutes += BREAK_MINUTES
-  return Math.round(minutes / 15) * 15
+  if (lengthKm >= LONG_TOUR_KM) minutes += BREAK_MINUTES
+  return Math.ceil(minutes / 15) * 15
 }
 
 /** 150 → "2 h 30 min", 45 → "45 min", 180 → "3 h" */
